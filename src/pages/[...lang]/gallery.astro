@@ -1,0 +1,206 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import PageHeader from '../../components/PageHeader.astro';
+import { dateLocale, getLang, langPaths, pick, useT } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const en = lang === 'en';
+
+const items = (await getCollection('gallery')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat(dateLocale[lang], { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+// 點開後顯示的大圖
+const photos = await Promise.all(
+	items.map(async (g) => ({
+		entry: g,
+		caption: pick(lang, g.data.caption, g.data.captionEn),
+		large: (await getImage({ src: g.data.image, width: 1600 })).src,
+	})),
+);
+
+// 依 gallery.yaml 的 type 分區（順序同頁首說明：先設施、後活動），沒有照片的分區不顯示
+const sections = [
+	{ id: 'lab', title: t('gallery.lab') },
+	{ id: 'activity', title: t('gallery.activity') },
+]
+	.map((s) => ({ ...s, photos: photos.filter((p) => p.entry.data.type === s.id) }))
+	.filter((s) => s.photos.length > 0);
+const count = (n: number) => (en ? `${n} ${n === 1 ? 'photo' : 'photos'}` : `${n} 張`);
+---
+
+<Base lang={lang} title={t('gallery.title')}>
+	<PageHeader eyebrow="Gallery" title={t('gallery.title')} lead={t('gallery.lead')} />
+
+	{
+		sections.map((s) => (
+			<section class="section" id={s.id}>
+				<div class="container">
+					<div class="section-head">
+						<h2>
+							{s.title}
+							<span class="muted count">{count(s.photos.length)}</span>
+						</h2>
+					</div>
+					<ul class="grid photos">
+						{s.photos.map(({ entry, caption, large }) => (
+							<li>
+								<button class="shot" type="button" data-src={large} data-caption={caption}>
+									<Image src={entry.data.image} alt={caption} width={720} />
+									<span class="cap">
+										<strong>{caption}</strong>
+										<time datetime={entry.data.date.toISOString().slice(0, 10)}>{fmt.format(entry.data.date)}</time>
+									</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
+			</section>
+		))
+	}
+
+	<dialog class="lightbox" aria-label={t('gallery.viewer')}>
+		<form method="dialog"><button class="close" aria-label={t('gallery.close')}>×</button></form>
+		<img alt="" />
+		<p></p>
+	</dialog>
+</Base>
+
+<style>
+	.section-head h2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 12px;
+	}
+
+	.count {
+		font-size: 0.95rem;
+		font-weight: 400;
+	}
+
+	/* 照片本身是焦點：不包卡片，說明直接放在照片下方 */
+	.photos {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		gap: 32px 24px;
+		grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+	}
+
+	.shot {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+		font: inherit;
+		color: inherit;
+		cursor: zoom-in;
+		border-radius: var(--radius);
+	}
+
+	.shot img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: var(--radius);
+		background: var(--border);
+		transition: filter 0.15s;
+	}
+
+	/* 滑鼠移上去：照片稍微變暗、說明變色，不移動 */
+	.shot:hover img {
+		filter: brightness(0.9);
+	}
+
+	.shot:hover strong {
+		color: var(--teal-strong);
+	}
+
+	.cap {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 12px 2px 0;
+	}
+
+	.cap strong {
+		font-weight: 600;
+		line-height: 1.5;
+		transition: color 0.15s;
+	}
+
+	.cap time {
+		font-size: 0.85rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.lightbox {
+		max-width: min(92vw, 1200px);
+		max-height: 92vh;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius);
+		background: #0b1116;
+		color: #e3ebf0;
+	}
+
+	.lightbox::backdrop {
+		background: rgb(5 10 14 / 0.8);
+	}
+
+	.lightbox img {
+		max-height: 80vh;
+		width: auto;
+		margin-inline: auto;
+	}
+
+	.lightbox p {
+		margin: 0;
+		padding: 12px 16px;
+	}
+
+	.close {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		width: 36px;
+		height: 36px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: rgb(0 0 0 / 0.55);
+		color: #fff;
+		font-size: 1.4rem;
+		line-height: 1;
+		cursor: pointer;
+	}
+</style>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+	const img = dialog?.querySelector('img');
+	const caption = dialog?.querySelector('p');
+
+	document.querySelectorAll<HTMLButtonElement>('.shot').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			if (!dialog || !img || !caption) return;
+			img.src = btn.dataset.src ?? '';
+			img.alt = btn.dataset.caption ?? '';
+			caption.textContent = btn.dataset.caption ?? '';
+			dialog.showModal();
+		});
+	});
+
+	// 點背景關閉
+	dialog?.addEventListener('click', (e) => {
+		if (e.target === dialog) dialog.close();
+	});
+</script>

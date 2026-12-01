@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import NewsList from '../../../components/NewsList.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { getLang, langPaths, useT } from '../../../i18n';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+
+const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base lang={lang} title={t('news.title')}>
+	<PageHeader eyebrow="News" title={t('news.title')} />
+	<section class="section">
+		<div class="container">
+			<NewsList lang={lang} items={news} />
+		</div>
+	</section>
+</Base>

@@ -1,0 +1,433 @@
+---
+import '../styles/global.css';
+import { href, htmlLang, pick, useT, type Lang } from '../i18n';
+import { nav, obfuscateEmail, professor, site, url } from '../site.config';
+
+interface Props {
+	lang: Lang;
+	title?: string;
+	description?: string;
+}
+
+const { lang, title } = Astro.props;
+const t = useT(lang);
+const university = pick(lang, site.university, site.universityEn);
+const description = Astro.props.description ?? pick(lang, site.description, site.descriptionEn);
+const pageTitle = title ? `${title}｜${site.shortName}` : `${site.shortName}｜${university}`;
+
+// 目前頁面去掉 base 與 /en 前綴後的路徑，用來標示導覽列與切換語言
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/^\/en(?=\/|$)/, '') || '/';
+const isActive = (item: string) => (item === '/' ? path === '/' : path.startsWith(item));
+const otherLang: Lang = lang === 'en' ? 'zh' : 'en';
+const year = new Date().getFullYear();
+
+// 品牌字標照 logo 配色：第一個字（ICMN）深藍、其餘（Lab）青綠
+const [brandMain, ...brandRest] = site.shortName.split(' ');
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		{site.noindex && <meta name="robots" content="noindex, nofollow" />}
+		<link rel="alternate" hreflang={htmlLang[otherLang]} href={href(otherLang, path)} />
+		<link rel="icon" type="image/png" href={url('/favicon.png')} />
+		<meta name="generator" content={Astro.generator} />
+		<title>{pageTitle}</title>
+	</head>
+	<body>
+		<a class="skip" href="#main">{t('skip')}</a>
+		<header class="site-header">
+			<div class="container bar">
+				<a class="brand" href={href(lang, '/')}>
+					<!-- 取自 logo 字標左側的天線圖形；完整 logo 在首頁 hero -->
+					<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+						<path class="arc" d="M16.56 19.91A6 6 0 1 1 23.44 19.91"></path>
+						<path class="arc" d="M13.69 24.01A11 11 0 1 1 26.31 24.01"></path>
+						<path class="tower" d="M20 17.5 15 35M20 17.5 25 35M16.9 28h6.2"></path>
+						<circle cx="20" cy="15" r="2.3"></circle>
+					</svg>
+					<span>
+						<strong>{brandMain}{brandRest.length > 0 && <> <span class="brand-accent">{brandRest.join(' ')}</span></>}</strong>
+						<small>{university}</small>
+					</span>
+				</a>
+				<nav id="site-nav" class="site-nav" aria-label={t('nav.main')}>
+					<ul>
+						{
+							nav.map((item) => (
+								<li>
+									<a href={href(lang, item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
+										{t(item.label)}
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</nav>
+				<div class="tools">
+					<a
+						class="lang-switch"
+						href={href(otherLang, path)}
+						hreflang={htmlLang[otherLang]}
+						lang={htmlLang[otherLang]}
+						aria-label={t('lang.switchLabel')}
+					>
+						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
+							><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg
+						>
+						{t('lang.switch')}
+					</a>
+					<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={t('menu')}>
+						<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
+							><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg
+						>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<div class="container foot">
+				<div class="foot-id">
+					<p class="foot-name">{pick(lang, site.name, site.nameEn)}</p>
+					<p>{site.fullName}</p>
+				</div>
+				<div class="foot-contact">
+					<h2>{t('footer.contact')}</h2>
+					<address>
+						{pick(lang, professor.dept, professor.deptEn)}<br />
+						{pick(lang, professor.office, professor.officeEn)}<br />
+						{obfuscateEmail(professor.email)}
+					</address>
+				</div>
+				<p class="foot-copy">© {year} {site.shortName}</p>
+			</div>
+			<svg class="foot-rings" viewBox="0 0 400 400" aria-hidden="true">
+				<circle cx="200" cy="200" r="6"></circle>
+				<circle cx="200" cy="200" r="40"></circle>
+				<circle cx="200" cy="200" r="80"></circle>
+				<circle cx="200" cy="200" r="125"></circle>
+				<circle cx="200" cy="200" r="175"></circle>
+			</svg>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.skip {
+		position: absolute;
+		left: -999px;
+		top: 0.5rem;
+		z-index: 100;
+		padding: 0.5rem 1rem;
+		background: var(--surface);
+		border-radius: 8px;
+	}
+
+	.skip:focus {
+		left: 0.5rem;
+	}
+
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
+		backdrop-filter: blur(10px);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 68px;
+		gap: 1rem;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		text-decoration: none;
+		color: var(--navy);
+	}
+
+	.brand:hover {
+		color: var(--navy);
+	}
+
+	.brand-mark {
+		flex: none;
+		width: 38px;
+		height: 38px;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.brand-mark .arc {
+		stroke: var(--teal);
+		stroke-width: 2.4;
+	}
+
+	.brand-mark .tower {
+		stroke: var(--navy);
+		stroke-width: 2.4;
+	}
+
+	.brand-mark circle {
+		fill: var(--navy);
+	}
+
+	.brand > span {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.2;
+	}
+
+	.brand strong {
+		font-size: 1.15rem;
+		font-weight: 800;
+		letter-spacing: 0.01em;
+	}
+
+	.brand-accent {
+		color: var(--teal);
+	}
+
+	.brand small {
+		color: var(--muted);
+		font-size: 0.75rem;
+	}
+
+	.site-nav {
+		margin-left: auto;
+	}
+
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.lang-switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.35rem 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+
+	.lang-switch:hover {
+		border-color: var(--teal);
+		color: var(--teal);
+	}
+
+	.lang-switch svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+	}
+
+	.menu-toggle {
+		display: none;
+		padding: 0.4rem;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: var(--text);
+		cursor: pointer;
+	}
+
+	.site-nav ul {
+		display: flex;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* 目前頁面：青綠底線（手機版改成左側直線） */
+	.site-nav a {
+		position: relative;
+		display: block;
+		padding: 0.5rem 0.7rem;
+		color: var(--text);
+		text-decoration: none;
+		font-weight: 500;
+		font-size: 0.95rem;
+	}
+
+	.site-nav a::after {
+		content: '';
+		position: absolute;
+		left: 0.7rem;
+		right: 0.7rem;
+		bottom: 0.15rem;
+		height: 2px;
+		border-radius: 1px;
+		background: transparent;
+	}
+
+	.site-nav a:hover {
+		color: var(--teal-strong);
+	}
+
+	.site-nav a[aria-current='page'] {
+		color: var(--navy);
+		font-weight: 700;
+	}
+
+	.site-nav a[aria-current='page']::after {
+		background: var(--teal);
+	}
+
+	/* 手機版：收合成選單按鈕 */
+	@media (max-width: 899px) {
+		.menu-toggle {
+			display: block;
+		}
+
+		.site-nav {
+			display: none;
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 100%;
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			box-shadow: var(--shadow);
+		}
+
+		.site-header.open .site-nav {
+			display: block;
+		}
+
+		.site-nav ul {
+			flex-direction: column;
+			padding: 0.5rem 1.25rem 1rem;
+		}
+
+		.site-nav a {
+			padding: 0.75rem 0.9rem;
+		}
+
+		.site-nav a::after {
+			left: 0;
+			right: auto;
+			top: 0.6rem;
+			bottom: 0.6rem;
+			width: 3px;
+			height: auto;
+		}
+	}
+
+	/* 頁尾：深藍實色底，右側是延伸自 logo 的同心訊號環 */
+	.site-footer {
+		position: relative;
+		overflow: hidden;
+		margin-top: clamp(3rem, 6vw, 5rem);
+		background: var(--footer-bg);
+		color: var(--footer-text);
+	}
+
+	.foot {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+		gap: 2rem 3rem;
+		padding-block: clamp(2.5rem, 5vw, 3.5rem) 2rem;
+		font-size: 0.9rem;
+		line-height: 1.7;
+	}
+
+	.foot p,
+	.foot address {
+		margin: 0;
+		font-style: normal;
+		color: var(--footer-muted);
+	}
+
+	.foot .foot-name {
+		margin-bottom: 0.35rem;
+		font-size: 1.25rem;
+		font-weight: 800;
+		color: var(--footer-text);
+	}
+
+	.foot h2 {
+		margin: 0 0 0.5rem;
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: var(--footer-text);
+	}
+
+	.foot .foot-copy {
+		grid-column: 1 / -1;
+		padding-top: 1.25rem;
+		border-top: 1px solid rgb(255 255 255 / 0.14);
+		font-size: 0.8rem;
+	}
+
+	.foot-rings {
+		position: absolute;
+		right: -90px;
+		top: 50%;
+		width: 400px;
+		height: 400px;
+		transform: translateY(-50%);
+		fill: none;
+		stroke: #5fb3c0;
+		stroke-width: 1.5;
+		opacity: 0.28;
+		pointer-events: none;
+	}
+
+	.foot-rings circle:first-child {
+		fill: #5fb3c0;
+		stroke: none;
+	}
+
+	@media (max-width: 640px) {
+		.foot {
+			grid-template-columns: 1fr;
+		}
+
+		.foot-rings {
+			right: -200px;
+			top: auto;
+			bottom: -200px;
+			transform: none;
+		}
+	}
+</style>
+
+<script>
+	// 手機版選單開關；點選單外側時收合
+	const header = document.querySelector<HTMLElement>('.site-header');
+	const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+	if (header && toggle) {
+		const setOpen = (open: boolean) => {
+			header.classList.toggle('open', open);
+			toggle.setAttribute('aria-expanded', String(open));
+		};
+		toggle.addEventListener('click', () => setOpen(!header.classList.contains('open')));
+		document.addEventListener('click', (e) => {
+			if (!header.contains(e.target as Node)) setOpen(false);
+		});
+	}
+</script>

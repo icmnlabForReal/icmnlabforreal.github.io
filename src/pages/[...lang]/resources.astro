@@ -1,0 +1,122 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import { getLang, langPaths, pick, useT } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { links, professor } from '../../site.config';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const profName = pick(lang, professor.name, professor.nameEn);
+
+const groups = [
+	{
+		title: t('res.lab'),
+		items: [
+			{
+				title: lang === 'en' ? `Prof. ${profName}’s website` : `${profName} 老師個人網站`,
+				desc: t('res.profSite.desc'),
+				href: professor.website,
+			},
+		],
+	},
+	{
+		title: t('res.orcid.group'),
+		items: [
+			{ title: t('res.orcid'), desc: t('res.orcid.desc'), href: links.orcid },
+			{ title: t('res.orcidGuide'), desc: t('res.orcidGuide.desc'), href: links.orcidGuide },
+		],
+	},
+];
+---
+
+<Base lang={lang} title={t('res.title')}>
+	<PageHeader eyebrow="Resources" title={t('res.title')} lead={t('res.lead')} />
+
+	{
+		groups.map((g) => (
+			<section class="section">
+				<div class="container">
+					<div class="section-head">
+						<h2>{g.title}</h2>
+					</div>
+					{/* 一個框、一個連結一列；↗ 表示會開啟外部網站 */}
+					<ul class="card links">
+						{g.items.map((item) => (
+							<li>
+								<a class="link" href={item.href} target="_blank" rel="noopener">
+									<span class="body">
+										<strong>{item.title}</strong>
+										<span class="desc">{item.desc}</span>
+									</span>
+									<span class="arrow" aria-hidden="true">↗</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			</section>
+		))
+	}
+</Base>
+
+<style>
+	.links {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.links li + li {
+		border-top: 1px solid var(--border);
+	}
+
+	.link {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 16px 20px;
+		color: var(--text);
+		text-decoration: none;
+		transition: background-color 0.15s;
+	}
+
+	/* 滑鼠移上去：整列換成淡底色、標題與箭頭變青綠，不移動 */
+	.link:hover {
+		background: var(--bg);
+		color: var(--text);
+	}
+
+	.link:hover strong,
+	.link:hover .arrow {
+		color: var(--teal-strong);
+	}
+
+	.body {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.body strong {
+		font-size: 1.0625rem;
+		font-weight: 600;
+		color: var(--navy);
+		transition: color 0.15s;
+	}
+
+	.desc {
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	.arrow {
+		flex: none;
+		color: var(--muted);
+		transition: color 0.15s;
+	}
+</style>

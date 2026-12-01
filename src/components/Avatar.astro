@@ -1,0 +1,58 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { useT, type Lang } from '../i18n';
+
+interface Props {
+	lang: Lang;
+	photo?: ImageMetadata;
+	name: string;
+	size?: number;
+}
+
+const { lang, photo, name, size = 96 } = Astro.props;
+const t = useT(lang);
+---
+
+{
+	photo ? (
+		<Image src={photo} alt={name} width={size * 2} height={size * 2} class="avatar" style={`--size:${size}px`} />
+	) : (
+		<span class="avatar placeholder" style={`--size:${size}px`} role="img" aria-label={`${name} (${t('members.noPhoto')})`}>
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<circle cx="12" cy="9" r="4" />
+				<path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+			</svg>
+		</span>
+	)
+}
+
+<style>
+	.avatar {
+		width: var(--size);
+		height: var(--size);
+		border-radius: 50%;
+		object-fit: cover;
+		object-position: 50% 22%;
+		flex: none;
+	}
+
+	/* 尚未提供照片：安靜的灰色圖示，讓有照片的成員成為焦點 */
+	.placeholder {
+		display: grid;
+		place-items: center;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		color: var(--muted);
+	}
+
+	.placeholder svg {
+		width: 50%;
+		height: 50%;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		opacity: 0.7;
+	}
+</style>

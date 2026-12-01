@@ -1,0 +1,311 @@
+﻿---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import MemberCard from '../../components/MemberCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { adYear, getLang, langPaths, pick, useT } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { cohortOf } from '../../site.config';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const en = lang === 'en';
+
+type Member = CollectionEntry<'members'>;
+
+const all = await getCollection('members');
+const ofRole = (role: Member['data']['role']) => all.filter((m) => m.data.role === role);
+
+const count = (n: number) => (en ? `${n} ${n === 1 ? 'member' : 'members'}` : `${n} 人`);
+
+// 依學號判斷入學學年度後分組，新到舊；同一學年度內依學號排序
+const groupByCohort = (members: Member[]) =>
+	[...new Set(members.map((m) => cohortOf(m.id)))]
+		.sort((a, b) => b - a)
+		.map((c) => {
+			const list = members.filter((m) => cohortOf(m.id) === c).sort((a, b) => a.id.localeCompare(b.id));
+			return {
+				year: en ? `Entered ${adYear(c)}` : `${c} 學年度`,
+				sub: en ? `AY ${c}` : `${adYear(c)} 年入學`,
+				names: list.map((m) => pick(lang, m.data.name, m.data.nameEn)).join(en ? ', ' : '、'),
+				members: list,
+			};
+		});
+
+// 每一區都依學年度折疊；在學的區塊預設展開最新一屆，已畢業預設全部收合
+const sections = [
+	{ id: 'phd', title: t('members.phd'), members: ofRole('phd'), openLatest: true },
+	{ id: 'masters', title: t('members.masters'), members: ofRole('master'), openLatest: true },
+	{ id: 'international', title: t('members.international'), members: ofRole('international'), openLatest: true },
+	{ id: 'alumni', title: t('members.alumni'), members: ofRole('alumni'), openLatest: false },
+]
+	.filter((s) => s.members.length > 0)
+	.map((s) => ({ ...s, groups: groupByCohort(s.members) }));
+---
+
+<Base lang={lang} title={t('nav.members')}>
+	<PageHeader eyebrow="Members" title={t('members.title')} lead={t('members.lead')} />
+
+	<nav class="container jump" aria-label={t('members.groups')}>
+		{
+			sections.map((s) => (
+				<a href={`#${s.id}`}>
+					{s.title}
+					<span>{s.members.length}</span>
+				</a>
+			))
+		}
+	</nav>
+
+	{
+		sections.map((s) => (
+			<section class="section group" id={s.id}>
+				<div class="container">
+					<div class="section-head">
+						<h2>
+							{s.title}
+							<span class="muted count">{count(s.members.length)}</span>
+						</h2>
+						{s.groups.length > 1 && (
+							<button
+								class="toggle-all"
+								type="button"
+								hidden
+								data-expand={t('members.expandAll')}
+								data-collapse={t('members.collapseAll')}
+							>
+								{t('members.expandAll')}
+							</button>
+						)}
+					</div>
+					<div class="cohorts">
+						{s.groups.map((g, i) => (
+							<details class="cohort" open={s.openLatest && i === 0}>
+								<summary>
+									<span class="year">
+										<strong>{g.year}</strong>
+										<small>{g.sub}</small>
+									</span>
+									<span class="names">{g.names}</span>
+									<span class="badge">{count(g.members.length)}</span>
+									<span class="chev" aria-hidden="true" />
+								</summary>
+								<ul class="grid people">
+									{g.members.map((m) => (
+										<MemberCard lang={lang} member={m} />
+									))}
+								</ul>
+							</details>
+						))}
+					</div>
+				</div>
+			</section>
+		))
+	}
+</Base>
+
+<style>
+	.jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding-top: 24px;
+	}
+
+	.jump a {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 8px;
+		padding: 6px 12px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.9rem;
+		transition: border-color 0.15s, color 0.15s;
+	}
+
+	.jump a:hover {
+		border-color: var(--teal);
+		color: var(--teal-strong);
+	}
+
+	/* 人數：安靜的數字，不用膠囊 */
+	.jump span {
+		font-size: 0.85rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.group {
+		scroll-margin-top: 72px;
+	}
+
+	.section.group + .section.group {
+		padding-top: 0;
+	}
+
+	.cohorts {
+		display: grid;
+		gap: 12px;
+	}
+
+	.section-head h2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.75rem;
+	}
+
+	.count {
+		font-size: 0.95rem;
+		font-weight: 400;
+	}
+
+	.toggle-all {
+		flex: none;
+		white-space: nowrap;
+		padding: 4px 12px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		color: var(--text);
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
+		transition: border-color 0.15s, color 0.15s;
+	}
+
+	.toggle-all:hover {
+		border-color: var(--teal);
+		color: var(--teal-strong);
+	}
+
+	/* 學年度區塊是唯一的外框；展開時標題列下方加細線分隔 */
+	.cohort {
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+	}
+
+	.cohort summary {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 16px 20px;
+		cursor: pointer;
+		list-style: none;
+		border-radius: var(--radius);
+	}
+
+	.cohort[open] summary {
+		border-bottom: 1px solid var(--border);
+		border-radius: var(--radius) var(--radius) 0 0;
+	}
+
+	.cohort summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.cohort summary:hover strong {
+		color: var(--teal);
+	}
+
+	.cohort summary:focus-visible {
+		outline: 2px solid var(--teal);
+		outline-offset: 2px;
+	}
+
+	.year {
+		display: flex;
+		flex-direction: column;
+		flex: none;
+		min-width: 7.5rem;
+		line-height: 1.3;
+	}
+
+	.year small {
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+
+	/* 收合時預覽該屆成員姓名，展開後隱藏 */
+	.names {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+
+	.cohort[open] .names {
+		visibility: hidden;
+	}
+
+	.badge {
+		flex: none;
+		font-size: 0.85rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.chev {
+		flex: none;
+		width: 0.55rem;
+		height: 0.55rem;
+		border-right: 2px solid var(--muted);
+		border-bottom: 2px solid var(--muted);
+		transform: rotate(45deg);
+		transition: transform 0.15s;
+	}
+
+	.cohort[open] .chev {
+		transform: rotate(-135deg);
+	}
+
+	.cohort .people {
+		gap: 28px 32px;
+		padding: 24px 20px;
+	}
+
+	.people {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+	}
+
+	@media (max-width: 600px) {
+		.names {
+			display: none;
+		}
+
+		.year {
+			flex: 1;
+		}
+	}
+</style>
+
+<script>
+	// 每一區的「全部展開／全部收合」按鈕；沒有 JavaScript 時按鈕維持隱藏
+	document.querySelectorAll<HTMLButtonElement>('.toggle-all').forEach((btn) => {
+		const items = [...(btn.closest('.section')?.querySelectorAll<HTMLDetailsElement>('details.cohort') ?? [])];
+		const sync = () => {
+			const allOpen = items.every((d) => d.open);
+			btn.textContent = allOpen ? btn.dataset.collapse! : btn.dataset.expand!;
+			btn.setAttribute('aria-expanded', String(allOpen));
+		};
+		btn.addEventListener('click', () => {
+			const open = !items.every((d) => d.open);
+			items.forEach((d) => (d.open = open));
+			sync();
+		});
+		items.forEach((d) => d.addEventListener('toggle', sync));
+		sync();
+		btn.hidden = false;
+	});
+</script>

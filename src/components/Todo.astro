@@ -1,0 +1,53 @@
+---
+// 「待補」提示框：標示舊網站沒有、需要實驗室補上的內容。
+import { useT, type Lang } from '../i18n';
+
+interface Props {
+	lang: Lang;
+	label: string;
+}
+
+const { lang, label } = Astro.props;
+const t = useT(lang);
+---
+
+<div class="todo" role="note">
+	<span class="badge">{t('todo')}</span>
+	<div>
+		<strong>{label}</strong>
+		<div class="hint"><slot /></div>
+	</div>
+</div>
+
+<style>
+	.todo {
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-start;
+		padding: 1rem 1.25rem;
+		border: 1.5px dashed color-mix(in srgb, var(--teal) 55%, var(--border));
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--teal-soft) 45%, transparent);
+	}
+
+	.badge {
+		flex: none;
+		padding: 0 8px;
+		border-radius: 4px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: #fff;
+		background: var(--teal);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.badge {
+			color: #0f1a21;
+		}
+	}
+
+	.hint {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+</style>

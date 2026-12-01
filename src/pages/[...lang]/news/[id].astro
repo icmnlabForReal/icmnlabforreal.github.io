@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from 'astro:content';
+import { category, dateLocale, getLang, href, langPaths, pick, useT } from '../../../i18n';
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+	const news = await getCollection('news');
+	return langPaths().flatMap(({ params }) =>
+		news.map((entry) => ({ params: { ...params, id: entry.id }, props: { entry } })),
+	);
+}
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const fmt = new Intl.DateTimeFormat(dateLocale[lang], { year: 'numeric', month: 'long', day: 'numeric' });
+const title = pick(lang, entry.data.title, entry.data.titleEn);
+const summary = entry.data.summary && pick(lang, entry.data.summary, entry.data.summaryEn);
+---
+
+<Base lang={lang} title={title} description={summary}>
+	<article class="section">
+		<div class="container">
+			<a class="back" href={href(lang, '/news/')}>{t('news.back')}</a>
+			<header>
+				<span class="tag">{category(lang, entry.data.category)}</span>
+				<h1>{title}</h1>
+				<time class="muted" datetime={entry.data.date.toISOString().slice(0, 10)}>{fmt.format(entry.data.date)}</time>
+			</header>
+			{lang === 'en' && <p class="zh-only muted">{t('zhOnly')}</p>}
+			<div class="prose" lang="zh-Hant-TW">
+				<Content />
+			</div>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.back {
+		display: inline-block;
+		margin-bottom: 24px;
+		text-decoration: none;
+		font-size: 0.9rem;
+	}
+
+	header {
+		max-width: 72ch;
+		margin-bottom: 32px;
+		padding-bottom: 20px;
+		border-bottom: 1px solid var(--border);
+	}
+
+	h1 {
+		margin: 12px 0 8px;
+	}
+
+	.zh-only {
+		margin: -16px 0 24px;
+		font-size: 0.9rem;
+	}
+</style>

@@ -1,0 +1,97 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { pick, useT, type Lang } from '../i18n';
+import { obfuscateEmail } from '../site.config';
+import Avatar from './Avatar.astro';
+
+interface Props {
+	lang: Lang;
+	member: CollectionEntry<'members'>;
+}
+
+const { lang } = Astro.props;
+const { id, data } = Astro.props.member;
+const t = useT(lang);
+const name = pick(lang, data.name, data.nameEn);
+// 不在「外籍生」分區的外籍生（博士生、已畢業）標示「外籍生」
+const intlTag = data.international && data.role !== 'international';
+---
+
+<li class="person">
+	<Avatar lang={lang} photo={data.photo} name={name} size={64} />
+	<div class="meta">
+		<h3>
+			{name}
+			{intlTag && <span class="tag intl">{t('members.intlTag')}</span>}
+		</h3>
+		{
+			data.thesis && (
+				<p class="thesis">
+					<span class="label">{t('members.thesis')}</span>
+					{pick(lang, data.thesis, data.thesisEn)}
+				</p>
+			)
+		}
+		{/* 沒填 email 時用學校信箱（學號@gms.ndhu.edu.tw） */}
+		<p class="email">{obfuscateEmail(data.email ?? `${id}@gms.ndhu.edu.tw`)}</p>
+		{
+			data.orcid && (
+				<a class="orcid" href={`https://orcid.org/${data.orcid}`} target="_blank" rel="noopener">
+					ORCID {data.orcid}
+				</a>
+			)
+		}
+	</div>
+</li>
+
+<style>
+	/* 名牌：學年度區塊是外框，成員本身不再包一層卡片 */
+	.person {
+		display: flex;
+		gap: 16px;
+		align-items: flex-start;
+	}
+
+	.meta {
+		min-width: 0;
+		padding-top: 4px;
+	}
+
+	.meta h3 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
+		margin: 0 0 4px;
+		font-size: 1.0625rem;
+	}
+
+	.intl {
+		font-size: 0.75rem;
+	}
+
+	.meta p {
+		margin: 0 0 4px;
+		font-size: 0.875rem;
+		line-height: 1.6;
+	}
+
+	.label {
+		display: block;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
+	.meta .thesis {
+		margin-bottom: 8px;
+	}
+
+	.email {
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+
+	.orcid {
+		font-size: 0.875rem;
+	}
+</style>

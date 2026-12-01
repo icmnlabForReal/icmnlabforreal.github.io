@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import PageHeader from '../../components/PageHeader.astro';
+import Todo from '../../components/Todo.astro';
+import { adYear, awardLabel, getLang, langPaths, pick, useT } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const en = lang === 'en';
+
+const years = (await getCollection('projects')).sort((a, b) => b.data.year - a.data.year);
+// 110 學年度 = 2021–22 學年
+const yearLabel = (y: number) => (en ? `AY ${adYear(y)}–${String(adYear(y) + 1).slice(2)}` : `${y} 學年度`);
+
+// 同學年度內依獎項高低排序
+const rankOrder = ['第一名', '優勝', '第二名', '第三名', '佳作'];
+const byRank = (a: { award?: { rank: string } }, b: { award?: { rank: string } }) =>
+	(a.award ? rankOrder.indexOf(a.award.rank) : 99) - (b.award ? rankOrder.indexOf(b.award.rank) : 99);
+---
+
+<Base lang={lang} title={t('projects.title')}>
+	<PageHeader eyebrow="Undergraduate Projects" title={t('projects.title')} lead={t('projects.lead')} />
+
+	{
+		years.map((y) => (
+			<section class="section">
+				<div class="container">
+					<div class="section-head">
+						<h2>
+							{yearLabel(y.data.year)}
+							{y.data.items.length > 0 && (
+								<span class="muted count">{en ? `${y.data.items.length} teams` : `${y.data.items.length} 組`}</span>
+							)}
+						</h2>
+					</div>
+					{y.data.items.length === 0 ? (
+						<Todo lang={lang} label={en ? `${yearLabel(y.data.year)} projects` : `${y.data.year} 學年度專題`}>
+							{en ? (
+								'Project titles and team members will be added soon.'
+							) : (
+								<>
+									舊網站這一頁是空白的。請在 <code>src/data/projects.yaml</code> 補上題目與組員。
+								</>
+							)}
+						</Todo>
+					) : (
+						<>
+							{(y.data.awardsOnly || y.data.source) && (
+								<p class="note muted">
+									{y.data.awardsOnly && t('projects.awardsOnly')}
+									{y.data.source && (
+										<a href={y.data.source} target="_blank" rel="noopener">
+											{t('projects.source')}
+										</a>
+									)}
+								</p>
+							)}
+							{/* 每個學年度一個名冊框，一組一列：左欄獎項，右欄題目與組員 */}
+							<ul class:list={['card', 'list', { 'has-awards': y.data.items.some((p) => p.award) }]}>
+								{[...y.data.items].sort(byRank).map((p) => (
+									<li class="project">
+										{p.award && <span class="award">{awardLabel(lang, p.award)}</span>}
+										<div class="body">
+											<h3>{pick(lang, p.title, p.titleEn)}</h3>
+											{/* 外籍生姓名本身含逗號，英文版改用分號分隔 */}
+											<p class="muted">{p.students.join(en ? '; ' : '、')}</p>
+										</div>
+									</li>
+								))}
+							</ul>
+						</>
+					)}
+				</div>
+			</section>
+		))
+	}
+</Base>
+
+<style>
+	.section-head h2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 12px;
+	}
+
+	.count {
+		font-size: 0.95rem;
+		font-weight: 400;
+	}
+
+	.note {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		margin: -8px 0 16px;
+		font-size: 0.9rem;
+	}
+
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.project {
+		padding: 16px 20px;
+	}
+
+	.project + .project {
+		border-top: 1px solid var(--border);
+	}
+
+	/* 有獎項的學年度：左欄固定寬度放獎項，題目對齊同一條線 */
+	.has-awards .project {
+		display: grid;
+		grid-template-columns: 8rem minmax(0, 1fr);
+		gap: 4px 24px;
+	}
+
+	.has-awards .body {
+		grid-column: 2;
+	}
+
+	.award {
+		grid-column: 1;
+		padding-top: 2px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--navy);
+	}
+
+	.project h3 {
+		margin: 0 0 4px;
+		font-size: 1.0625rem;
+		max-width: 44em;
+		overflow-wrap: anywhere;
+		/* 長題目寫滿一行再換行（全站 h3 預設 balance 會把題目切成兩半） */
+		text-wrap: pretty;
+	}
+
+	.project p {
+		margin: 0;
+		font-size: 0.9rem;
+	}
+
+	@media (max-width: 640px) {
+		.has-awards .project {
+			grid-template-columns: 1fr;
+		}
+
+		.has-awards .body,
+		.award {
+			grid-column: 1;
+		}
+	}
+</style>

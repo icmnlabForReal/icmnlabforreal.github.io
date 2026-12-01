@@ -1,0 +1,116 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { category, dateLocale, href, pick, type Lang } from '../i18n';
+
+interface Props {
+	lang: Lang;
+	items: CollectionEntry<'news'>[];
+}
+
+const { lang, items } = Astro.props;
+const fmt = new Intl.DateTimeFormat(dateLocale[lang], { year: 'numeric', month: '2-digit', day: '2-digit' });
+---
+
+<!-- 一個框、一則一列：左欄日期與分類，右欄標題與摘要；整列可點 -->
+<ul class="card news">
+	{
+		items.map((item) => (
+			<li>
+				<a class="item" href={href(lang, `/news/${item.id}/`)}>
+					<span class="meta">
+						<time datetime={item.data.date.toISOString().slice(0, 10)}>{fmt.format(item.data.date)}</time>
+						<span>{category(lang, item.data.category)}</span>
+					</span>
+					<span class="body">
+						<strong>{pick(lang, item.data.title, item.data.titleEn)}</strong>
+						{item.data.summary && <span class="summary">{pick(lang, item.data.summary, item.data.summaryEn)}</span>}
+					</span>
+					<span class="arrow" aria-hidden="true">→</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.news {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.news li + li {
+		border-top: 1px solid var(--border);
+	}
+
+	.item {
+		display: grid;
+		grid-template-columns: 8rem minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 4px 24px;
+		padding: 16px 20px;
+		color: var(--text);
+		text-decoration: none;
+		transition: background-color 0.15s;
+	}
+
+	/* 滑鼠移上去：整列換成淡底色、標題與箭頭變青綠，不移動 */
+	.item:hover {
+		background: var(--bg);
+		color: var(--text);
+	}
+
+	.item:hover strong,
+	.item:hover .arrow {
+		color: var(--teal-strong);
+	}
+
+	.meta {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		font-size: 0.85rem;
+		color: var(--muted);
+		line-height: 1.5;
+	}
+
+	time {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.body strong {
+		font-size: 1.0625rem;
+		font-weight: 600;
+		color: var(--navy);
+		transition: color 0.15s;
+	}
+
+	.summary {
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	.arrow {
+		color: var(--muted);
+		transition: color 0.15s;
+	}
+
+	@media (max-width: 600px) {
+		.item {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.meta {
+			grid-column: 1 / -1;
+			flex-direction: row;
+			gap: 12px;
+		}
+	}
+</style>

@@ -1,0 +1,79 @@
+# 大學部專題，每個學年度一筆，新增時照同樣格式即可；items 留空 [] 會顯示「待補」
+# - awardsOnly: true：該學年度只收錄專題展得獎組別（系網只公布得獎名單）
+# - award.rank：第一名／第二名／第三名／優勝／佳作；award.group：評獎分組（例如 A）
+# - 學生只列姓名，不列學號
+# 111–114 學年度資料來源：資工系網站「畢業專題得獎名單」公告（名單為圖片，人工判讀）
+
+- id: "114"
+  year: 114
+  awardsOnly: true
+  source: https://www.csie.ndhu.edu.tw/news-zh/114%e5%ad%b8%e5%b9%b4%e5%ba%a6%e7%95%a2%e6%a5%ad%e5%b0%88%e9%a1%8c%e5%be%97%e7%8d%8e%e5%90%8d%e5%96%ae%f0%9f%8f%86/
+  items:
+    - title: 結合跨階段知識記憶鏈結與檢索增強生成的沉浸式面試訓練平台
+      students: [宋沛倢, 趙子傑, 劉正華, 李翊綸]
+      award: { rank: 優勝, group: B }
+    - title: 基於混合式架構與輕量化Transformer之邊緣端即時寵物行為偵測系統
+      students: [郭奕伶, 周昕穎, 劉紫瀅, 陳玗昀]
+      award: { rank: 佳作, group: A }
+    - title: 基於即時心率變異度(HRV)之音樂推薦系統於壓力調節之應用
+      students: [蔡晉豪, 莊庭愷, 邱品博, 涂采辰]
+      award: { rank: 佳作, group: A }
+
+- id: "113"
+  year: 113
+  awardsOnly: true
+  source: https://www.csie.ndhu.edu.tw/research-zh/ugproject-zh/113%e5%ad%b8%e5%b9%b4%e5%ba%a6%e7%95%a2%e6%a5%ad%e5%b0%88%e9%a1%8c%e5%be%97%e7%8d%8e%e5%90%8d%e5%96%ae%f0%9f%8f%86/
+  items:
+    - title: "Safe & Sound: AI-Assisted IoT Safety Alert System for Sensory-Impaired Users Using Neural Networks and Haptic Interfaces"
+      students: [BRITNEY LU-HANNAH MC DONALD, KERSTEN INDIN DISMAS, Julian Martos Alvarino]
+      award: { rank: 優勝, group: A }
+    - title: Snap Mate
+      students: ["OVIEDO DIAZ, ANDY JAVIER", "MORALES, OLIVER", "LOPEZ, NOE JAMIL"]
+      award: { rank: 佳作, group: A }
+    - title: 基於對抗樣本之人臉圖像隱私保護方法與雲端服務系統建構
+      students: [唐于田, 鄭宇翔, 吳陶樂]
+      award: { rank: 佳作, group: A }
+    - title: 拾聲織夢-AI仿真人語音聊天
+      students: [朱以真, 葉家齊, 温沛婕]
+      award: { rank: 佳作, group: B }
+    - title: Carbon sink Estimation in Primary Forests via Individualized Tree Segmentation and Species-Level Classification
+      students: ["JUNDOK, SUPHARADA", 郭承諺]
+      award: { rank: 佳作, group: C }
+    - title: 3D Gaussian Splatting 場景重建與物體辨識
+      students: [王于誠, 王齊鼎, 林思宇, 孫亦文]
+      award: { rank: 佳作, group: D }
+
+- id: "112"
+  year: 112
+  awardsOnly: true
+  source: https://www.csie.ndhu.edu.tw/news-zh/announce-zh/112%e5%ad%b8%e5%b9%b4%e5%ba%a6%e7%95%a2%e6%a5%ad%e5%b0%88%e9%a1%8c%e5%be%97%e7%8d%8e%e5%90%8d%e5%96%ae%f0%9f%8f%86-2/
+  items:
+    - title: 寵物管家iPet-智慧寵物監測系統
+      students: [林威佑, 黃晟銘]
+      award: { rank: 第三名 }
+    - title: 3D虛擬服裝創意設計與個人化推薦系統整合平台
+      students: [吳苡熳, 林珮柔, 李姿儀, 陳以薰] # 吳苡熳：第三字由圖片判讀，待確認
+      award: { rank: 佳作 }
+
+- id: "111"
+  year: 111
+  awardsOnly: true
+  source: https://www.csie.ndhu.edu.tw/research-zh/ugproject-zh/111%e5%ad%b8%e5%b9%b4%e5%ba%a6%e7%95%a2%e6%a5%ad%e5%b0%88%e9%a1%8c%e5%be%97%e7%8d%8e%e5%90%8d%e5%96%ae-2/
+  items:
+    - title: 基於Unity3D的無人機VR模擬訓練系統設計
+      students: [陳俊瑋, 陳冠鈞, 黃懷鋒]
+      award: { rank: 佳作 }
+
+- id: "110"
+  year: 110
+  items:
+    - title: 手語即時翻譯器
+      students: [張書綸, 張伯宇, 陳昱軒]
+    - title: 永續校園之影像辨識、智能停車場
+      students: [蔡明翰]
+    - title: 共享單車系統 APP
+      students: [李為新, 鐘翎溥, 高睿謙, 高孟霆]
+    - title: 荷魯斯之眼－用腦看世界
+      students: [吳靜宇, 陳彥彤, 高慎為]
+    - title: 無人機物流
+      students: [陳秉宏, 羅仁甫, 李錦達, 陳俊儒]

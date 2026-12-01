@@ -1,0 +1,73 @@
+# 媒體集：圖片放在 src/assets/gallery/，依日期由新到舊顯示
+# captionEn 是英文版的說明文字，可省略
+# type 必填：lab（實驗室設施）或 activity（活動紀錄，例如聚餐、出遊），媒體集依此分區
+# 注意：上傳前確認照片中沒有螢幕上的 IP、帳號等內部資訊
+- id: dinner-2026
+  image: ../assets/gallery/2026-11-24-dinner.jpg
+  caption: 導生聚餐
+  captionEn: Advisor and students dinner
+  date: 2026-11-24
+  type: activity
+
+- id: paintball-2025
+  image: ../assets/gallery/2025-09-14-paintball.jpg
+  caption: 實驗室出遊（宜蘭打漆彈）
+  captionEn: Lab trip to Yilan for paintball
+  date: 2025-09-14
+  type: activity
+
+- id: dinner-2024
+  image: ../assets/gallery/2024-11-20-dinner.jpg
+  caption: 實驗室聚餐
+  captionEn: Lab dinner
+  date: 2024-11-20
+  type: activity
+
+- id: rafting-2024
+  image: ../assets/gallery/2024-09-21-rafting.jpg
+  caption: 實驗室出遊（泛舟）
+  captionEn: Lab rafting trip
+  date: 2024-09-21
+  type: activity
+
+- id: dinner-2023
+  image: ../assets/gallery/2023-11-29-dinner.jpg
+  caption: 導生宴
+  captionEn: Advisor and students dinner
+  date: 2023-11-29
+  type: activity
+
+- id: servers-laser
+  image: ../assets/gallery/2022-07-10-servers-laser.jpg
+  caption: 伺服器群、多功能事務機與雷射切割機
+  captionEn: Servers, multifunction printer and laser cutter
+  date: 2022-07-10
+  type: lab
+
+- id: robotics
+  image: ../assets/gallery/2022-04-14-robotics.jpg
+  caption: 手指型機械手臂與微型仿生獸實作區
+  captionEn: Robotic finger arm and bionic micro-robot workspace
+  date: 2022-04-14
+  type: lab
+
+- id: 3d-print
+  image: ../assets/gallery/2022-04-14-3d-print.jpg
+  caption: 3D 列印區
+  captionEn: 3D printing area
+  date: 2022-04-14
+  type: lab
+
+- id: dinner-1
+  image: ../assets/gallery/2021-11-27-dinner-1.jpg
+  caption: 導生聚餐
+  captionEn: Advisor and students dinner
+  date: 2021-11-27
+  type: activity
+
+- id: dinner-2
+  image: ../assets/gallery/2021-11-27-dinner-2.jpg
+  caption: 導生聚餐
+  captionEn: Advisor and students dinner
+  date: 2021-11-27
+  type: activity

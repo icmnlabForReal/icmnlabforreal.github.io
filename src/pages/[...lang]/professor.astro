@@ -1,0 +1,361 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../../assets/members/professor.jpg';
+import PageHeader from '../../components/PageHeader.astro';
+import { getLang, langPaths, pick, useT } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { obfuscateEmail, professor as p } from '../../site.config';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const en = lang === 'en';
+const tr = (item: { zh: string; en: string }) => (en ? item.en : item.zh);
+
+const name = pick(lang, p.name, p.nameEn);
+const fullName = en ? `Prof. ${name}` : `${name} 老師`;
+// 論文作者中老師的名字加粗
+const boldName = (s: string) => s.replace(/(Wei-Che Chien\*?)/g, '<strong>$1</strong>');
+---
+
+<Base lang={lang} title={t('prof.title')}>
+	<PageHeader eyebrow="Advisor" title={t('prof.title')} />
+
+	<section class="section">
+		<div class="container profile">
+			<Image src={photo} alt={fullName} width={486} height={608} class="portrait" loading="eager" />
+
+			<div class="info">
+				<h2>
+					{fullName}
+					<span class="alt-name">{en ? p.name : p.nameEn}</span>
+				</h2>
+				<p class="position">
+					<strong>{pick(lang, p.title, p.titleEn)}</strong>
+					<span class="muted">{pick(lang, p.dept, p.deptEn)}</span>
+				</p>
+
+				<div class="actions">
+					<a class="btn btn-primary" href={p.homepage} target="_blank" rel="noopener">{t('prof.homepage')}</a>
+					<a class="btn btn-ghost" href={p.website} target="_blank" rel="noopener">{t('prof.papersLink')}</a>
+					<!-- 學術檔案連結是次要資訊，用文字連結，不再是第三、四顆按鈕 -->
+					<span class="profiles">
+						<a href={p.scholar} target="_blank" rel="noopener">Google Scholar ↗</a>
+						<a href={`https://orcid.org/${p.orcid}`} target="_blank" rel="noopener">ORCID ↗</a>
+					</span>
+				</div>
+
+				<dl class="facts">
+					<div><dt>{t('prof.email')}</dt><dd>{obfuscateEmail(p.email)}</dd></div>
+					<div><dt>{t('prof.phone')}</dt><dd>{p.phone}</dd></div>
+					<div><dt>{t('prof.office')}</dt><dd>{pick(lang, p.office, p.officeEn)}</dd></div>
+					<div><dt>{t('prof.hours')}</dt><dd>{pick(lang, p.officeHours, p.officeHoursEn)}</dd></div>
+				</dl>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<h2>{t('prof.bio')}</h2>
+			<p class="bio">{tr(p.bio)}</p>
+
+			<h3>{t('prof.interests')}</h3>
+			<ul class="chips">
+				{p.interests.map((i) => <li>{tr(i)}</li>)}
+			</ul>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container two-col">
+			<div>
+				<div class="section-head"><h2>{t('prof.education')}</h2></div>
+				<ol class="timeline">
+					{
+						p.education.map((e) => (
+							<li>
+								<span class="when">{e.years}</span>
+								<span>{tr(e)}</span>
+							</li>
+						))
+					}
+				</ol>
+			</div>
+			<div>
+				<div class="section-head">
+					<h2>{t('prof.experience')}</h2>
+					<span class="muted">{t('prof.expNote')}</span>
+				</div>
+				<ol class="timeline">
+					{
+						p.experience.map((e) => (
+							<li class={e.to ? '' : 'current'}>
+								<span class="when">
+									{e.from}–{e.to || t('prof.present')}
+								</span>
+								<span>{tr(e)}</span>
+							</li>
+						))
+					}
+				</ol>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container two-col">
+			<div>
+				<div class="section-head">
+					<h2>{t('prof.awards')}</h2>
+					<a href={p.awardsPage} target="_blank" rel="noopener">{t('prof.allAwards')}</a>
+				</div>
+				<ul class="awards">
+					{
+						p.awards.map((a, i) => (
+							<li>
+								{/* 同一年只在第一筆顯示年份；重複的年份留給螢幕閱讀器 */}
+								<span class:list={['year', { repeat: i > 0 && p.awards[i - 1].year === a.year }]}>{a.year}</span>
+								<span>{tr(a)}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div>
+				<div class="section-head">
+					<h2>{t('prof.service')}</h2>
+					<a href={p.servicesPage} target="_blank" rel="noopener">{t('prof.allService')}</a>
+				</div>
+				<ol class="timeline">
+					{
+						p.service.map((s) => (
+							<li>
+								<span class="when">{s.years}</span>
+								<span>{tr(s)}</span>
+							</li>
+						))
+					}
+				</ol>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<h2>{t('prof.papers')}</h2>
+				<a href={p.website} target="_blank" rel="noopener">{t('prof.allPapers')}</a>
+			</div>
+			<ol class="papers" lang="en">
+				{p.papers.map((paper) => <li set:html={boldName(paper)} />)}
+			</ol>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.profile {
+		display: grid;
+		grid-template-columns: minmax(220px, 300px) 1fr;
+		gap: clamp(1.5rem, 4vw, 3rem);
+		align-items: start;
+	}
+
+	/* 照片是這一頁的焦點；周圍的資訊保持安靜 */
+	.portrait {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 50% 30%;
+		border-radius: var(--radius);
+	}
+
+	.info {
+		padding-top: 8px;
+	}
+
+	.info h2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px 12px;
+		margin-bottom: 8px;
+		font-size: clamp(1.6rem, 1.5vw + 1.1rem, 2.125rem);
+	}
+
+	.alt-name {
+		font-size: 1.125rem;
+		font-weight: 500;
+		color: var(--muted);
+	}
+
+	.position {
+		display: flex;
+		flex-direction: column;
+		margin: 0 0 24px;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 16px;
+	}
+
+	.profiles {
+		display: inline-flex;
+		gap: 16px;
+		font-size: 0.95rem;
+		white-space: nowrap;
+	}
+
+	/* 聯絡資訊：不包卡片，上方一條細線分隔 */
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+		gap: 20px 32px;
+		margin: 32px 0 0;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+	}
+
+	.facts dt {
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+
+	.facts dd {
+		margin: 4px 0 0;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.bio {
+		max-width: 40em;
+		margin: 0 0 32px;
+		font-size: 1.0625rem;
+		line-height: 1.85;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chips li {
+		padding: 4px 12px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		font-size: 0.9rem;
+	}
+
+	.two-col {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+		gap: 32px clamp(32px, 5vw, 64px);
+		align-items: start;
+	}
+
+	/* 時間軸：現任以青綠實心點標示（日期已寫「迄今」，不再加標籤） */
+	.timeline {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-left: 1px solid var(--border);
+	}
+
+	.timeline li {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 0 0 20px 20px;
+	}
+
+	.timeline li:last-child {
+		padding-bottom: 0;
+	}
+
+	.timeline li::before {
+		content: '';
+		position: absolute;
+		left: -5px;
+		top: 8px;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--bg);
+		border: 1.5px solid var(--muted);
+	}
+
+	.timeline li.current::before {
+		background: var(--teal);
+		border-color: var(--teal);
+	}
+
+	.when {
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+
+	.awards {
+		display: grid;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.awards li {
+		display: grid;
+		grid-template-columns: 3.5rem 1fr;
+		gap: 12px;
+	}
+
+	.awards .year {
+		font-weight: 600;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.awards .repeat {
+		color: transparent;
+	}
+
+	/* 論文：一般書目清單，細線分隔，不包卡片 */
+	.papers {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--border);
+	}
+
+	.papers li {
+		max-width: 52em;
+		padding: 16px 0;
+		border-bottom: 1px solid var(--border);
+		font-size: 0.95rem;
+		line-height: 1.7;
+	}
+
+	.papers :global(strong) {
+		color: var(--navy);
+	}
+
+	@media (max-width: 680px) {
+		.profile {
+			grid-template-columns: 1fr;
+		}
+
+		.portrait {
+			max-width: 260px;
+		}
+	}
+</style>

@@ -1,0 +1,198 @@
+# 實驗室成員
+# - key 為學號；入學學年度由學號自動判斷：學制(4 學士/6 碩士/8 博士) + 學年度(3 碼) + 其餘，例如 611521248 → 115 學年度
+# - role：phd（博士生）、master（碩士生）、international（在學外籍碩士生）、alumni（畢業生）
+# - international: true：外籍生；畢業或升博士後仍保留，卡片會顯示「外籍生」標籤
+# - Email 不寫在這裡：卡片會依學號自動顯示 學號 [at] gms.ndhu.edu.tw（避免公開倉庫出現完整信箱）；學校信箱以外的地址才需要填 email
+# - photo：放在 src/assets/members/，檔名用學號；沒有照片就整行省略，會顯示預設頭像
+# - 畢業時把 role 改成 alumni，並補上 thesis（論文題目）；成員頁會自動歸到「已畢業」的對應學年度
+# - nameEn、thesisEn：英文版顯示用，可省略（省略時英文版顯示中文）
+
+# ---- 已畢業 ----
+"611021216":
+  name: 江鳴豊
+  role: alumni
+  orcid: 0000-0001-8856-1299
+  thesis: 基於人工蜂群演算法之聯邦學習超參數調整策略
+
+"611021240":
+  name: 林志勳
+  role: alumni
+  photo: ../assets/members/611021240.jpg
+  thesis: 基於密度聚類的個性化聯邦學習聚合
+
+"611021225":
+  name: 林俊安
+  role: alumni
+
+"611121201":
+  name: 李奕禛
+  role: alumni
+
+"611121219":
+  name: 楊淞元
+  role: alumni
+
+"611121250":
+  name: 劉承牧
+  role: alumni
+
+"611121228":
+  name: 連振翔
+  role: alumni
+
+# ---- 112 學年度 ----
+"611221240":
+  name: 張伯宇
+  role: master
+  photo: ../assets/members/611221240.jpg
+  thesis: "時間編碼結合條件式 LSTM-WGAN-GP 於多變量太陽能發電資料增強"
+
+"611221404":
+  name: 陳禹龍
+  role: master
+  photo: ../assets/members/611221404.jpg
+  thesis: "基於ROS2的多無人機協同控制系統實作"
+
+"611221220":
+  name: 黃煜
+  role: master
+  photo: ../assets/members/611221220.jpg
+  thesis: "基於聯邦式MTL-BiLSTM之異構網路自適應換手機制最佳化"
+
+"611221246":
+  name: 黃俊庭
+  role: master
+  photo: ../assets/members/611221246.jpg
+  thesis: "探討個人化電針灸與缽聲灸對於放鬆效果的影響"
+
+"611221218":
+  name: 陳雅婷
+  role: master
+  photo: ../assets/members/611221218.jpg
+
+"611221201":
+  name: 李致彬
+  role: master
+  photo: ../assets/members/611221201.jpg
+  thesis: "基於變形測試的思維否證大型語言模型推理框架"
+
+"611223007":
+  name: 王紹丞
+  role: master
+  photo: ../assets/members/611223007.jpg
+  thesis: "基於袋獾最佳化演算法之IEEE 802.1Qch 時間敏感網路動態聯合路由與排程演算法"
+
+# ---- 113 學年度 ----
+"611321404":
+  name: 蘇金宏
+  role: master
+  thesis: "基於 SNR 與熵感知雙路由專家混合模型之可變碼率深度影像語意通訊"
+
+"611321205":
+  name: 温紹志
+  role: master
+  thesis: "頻譜導引之通用對抗擾動於視覺語言檢索模型之可遷移攻擊"
+
+"611323023":
+  name: 黃子宸
+  role: master
+  photo: ../assets/members/611323023.jpg
+  thesis: "毫米波雙基地多輸入多輸出正交時頻空間整合感知與通訊系統之高速移動目標偵測與閘控式卡爾曼追蹤"
+
+"611321237":
+  name: 陳俊瑋
+  role: master
+  thesis: "基於VSLAM動態協方差校正的無人機降落系統設計與實作"
+
+"611321232":
+  name: 吳仲凱
+  role: master
+  photo: ../assets/members/611321232.jpg
+  thesis: "逐列動態凍結之混合專家語言模型穩定路由機制"
+
+"611321403":
+  name: 郭冠廷
+  role: master
+  thesis: "FedSALP：基於層級敏感度自適應之個性化聯邦學習"
+
+"611321206":
+  name: 林瑞峯
+  role: master
+
+# ---- 114 學年度 ----
+"611421202":
+  name: 鍾凱威
+  role: master
+
+"611421205":
+  name: 閔唯捷
+  role: master
+
+"611421214":
+  name: 蘇裕凱
+  role: master
+
+"611421229":
+  name: 彭俞臻
+  role: master
+
+"611421231":
+  name: 趙晨舒
+  role: master
+
+"611423020":
+  name: 蔡良駿
+  role: master
+  photo: ../assets/members/611423020.jpg
+
+# ---- 115 學年度 ----
+"611521248":
+  name: 王翔麟
+  role: master
+
+"611521208":
+  name: 俞華鈴
+  role: master
+
+"611521219":
+  name: 王博裕
+  role: master
+
+"611521251":
+  name: 蔡承叡
+  role: master
+
+"611521241":
+  name: 邱振洋
+  role: master
+
+"611521216":
+  name: 黃士紘
+  role: master
+
+# ---- 外籍生 ----
+"611021308":
+  name: Nik
+  role: alumni
+  international: true
+  thesis: Integrated Swarm Approach for Efficient Urban Drone Delivery Path Planning Based on Metaheuristic Algorithms
+
+"611021305":
+  name: Zara
+  role: alumni
+  international: true
+
+"611121307":
+  name: Vytaras Juraska
+  role: phd
+  international: true
+
+"611221301":
+  name: Michael Jordan
+  role: international
+  international: true
+
+"611321303":
+  name: Sejal Siddharth Patil
+  role: international
+  international: true

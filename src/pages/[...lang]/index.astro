@@ -1,0 +1,421 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import logo from '../../assets/brand/logo.png';
+import NewsList from '../../components/NewsList.astro';
+import { getLang, href, langPaths, pick, useT } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { about, professor, site } from '../../site.config';
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const en = lang === 'en';
+const profName = pick(lang, professor.name, professor.nameEn);
+
+const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+// 「實驗室環境」區塊只放設施照片（活動照片在媒體集的「活動紀錄」區）
+const gallery = (await getCollection('gallery', (g) => g.data.type === 'lab'))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+const members = await getCollection('members');
+const current = members.filter((m) => m.data.role !== 'alumni').length;
+const alumni = members.filter((m) => m.data.role === 'alumni').length;
+---
+
+<Base lang={lang}>
+	<section class="hero">
+		<div class="container hero-inner">
+			<div class="hero-text">
+				<p class="eyebrow">{pick(lang, site.university, site.universityEn)}</p>
+				<h1>
+					{pick(lang, site.name, site.nameEn)}
+					<span>{site.fullName}</span>
+				</h1>
+				<p class="lead">
+					{
+						en
+							? `Advised by Prof. ${profName}, we research ${professor.researchAreas.map((a) => a.en).join(' and ')}.`
+							: `由 ${profName} 老師指導，研究${professor.researchAreas.map((a) => a.zh).join('與')}。`
+					}
+				</p>
+				<div class="actions">
+					<a class="btn btn-primary" href={href(lang, '/members/')}>{t('home.cta.members')}</a>
+					<a class="btn btn-ghost" href={href(lang, '/news/')}>{t('nav.news')}</a>
+				</div>
+				<dl class="stats">
+					<div><dd>{current}</dd><dt>{t('home.stats.members')}</dt></div>
+					<div><dd>{alumni}</dd><dt>{t('home.stats.alumni')}</dt></div>
+				</dl>
+			</div>
+			<div class="hero-logo">
+				<!-- 從 logo 往外擴散的同心訊號環；半徑以 360px 的 logo 為單位，從 logo 文字外緣（約 180）開始 -->
+				<svg class="rings" viewBox="-500 -500 1000 1000" aria-hidden="true">
+					<circle r="200"></circle>
+					<circle r="250"></circle>
+					<circle r="310"></circle>
+					<circle r="380"></circle>
+					<circle r="460"></circle>
+				</svg>
+				<Image src={logo} alt={t('home.logoAlt')} width={360} height={360} loading="eager" />
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<div class="section-head"><h2>{t('home.areas')}</h2></div>
+			<div class="grid areas">
+				{
+					professor.researchAreas.map((area, i) => (
+						<article class="card area">
+							<span class="icon" aria-hidden="true">
+								{i === 0 ? (
+									<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" /><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" /></svg>
+								) : (
+									<svg viewBox="0 0 24 24"><path d="M12 20v-8" /><circle cx="12" cy="10" r="2" /><path d="M8.5 6.5a5 5 0 0 0 0 7M15.5 6.5a5 5 0 0 1 0 7M5.6 3.6a9 9 0 0 0 0 12.8M18.4 3.6a9 9 0 0 1 0 12.8" /></svg>
+								)}
+							</span>
+							<h3>{en ? area.en : area.zh}</h3>
+							<p class="muted">{en ? area.zh : area.en}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<div class="section-head"><h2>{t('home.about')}</h2></div>
+			<div class="about">
+				<div class="intro">{(en ? about.intro.en : about.intro.zh).map((para) => <p>{para}</p>)}</div>
+				<div>
+					<h3 class="topics-title">{t('home.topics')}</h3>
+					<ol class="topics">
+						{
+							about.topics.map((topic) => (
+								<li>
+									<strong>{en ? topic.en : topic.zh}</strong>
+									<span class="muted">{en ? topic.descEn : topic.descZh}</span>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<h2>{t('nav.news')}</h2>
+				<a href={href(lang, '/news/')}>{t('home.allNews')}</a>
+			</div>
+			<NewsList lang={lang} items={news} />
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<div class="section-head">
+				<h2>{t('home.env')}</h2>
+				<a href={href(lang, '/gallery/')}>{t('home.gallery')}</a>
+			</div>
+			<div class="grid photos">
+				{
+					gallery.map((g) => {
+						const caption = pick(lang, g.data.caption, g.data.captionEn);
+						return (
+							<figure class="card photo">
+								<Image src={g.data.image} alt={caption} width={640} height={480} />
+								<figcaption>{caption}</figcaption>
+							</figure>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	/* Hero：白底，logo 向外發出同心訊號環（全站唯一的大膽元素） */
+	.hero {
+		position: relative;
+		overflow: hidden;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.hero-inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		align-items: center;
+		gap: 2rem;
+		padding-block: clamp(3rem, 8vw, 6rem);
+	}
+
+	.hero-text {
+		position: relative;
+		z-index: 1;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.5rem;
+		font-weight: 700;
+		color: var(--teal);
+	}
+
+	h1 {
+		font-size: clamp(2.5rem, 3.5vw + 1.2rem, 3.75rem);
+		line-height: 1.15;
+		margin-bottom: 0.9rem;
+	}
+
+	h1 span {
+		display: block;
+		margin-top: 0.5rem;
+		font-size: clamp(1rem, 0.8vw + 0.75rem, 1.25rem);
+		font-weight: 600;
+		letter-spacing: 0;
+		color: var(--muted);
+	}
+
+	.lead {
+		font-size: 1.125rem;
+		/* 用 em 而非 ch：ch 只有半個中文字寬 */
+		max-width: 30em;
+		text-wrap: pretty;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 1.75rem 0 2.25rem;
+	}
+
+	.stats {
+		display: flex;
+		gap: 2rem;
+		margin: 0;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
+		max-width: 22rem;
+	}
+
+	.stats div {
+		display: flex;
+		align-items: baseline;
+		gap: 0.4rem;
+	}
+
+	.stats dt {
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	.stats dd {
+		margin: 0;
+		font-size: 1.6rem;
+		font-weight: 800;
+		color: var(--navy);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hero-logo {
+		position: relative;
+		width: min(100%, 360px);
+		aspect-ratio: 1;
+		margin-inline: auto;
+	}
+
+	.hero-logo img {
+		position: relative;
+		width: 100%;
+		/* logo 原圖是白底：淺色模式下用 multiply 讓白底消失，訊號環看起來直接從 logo 發出 */
+		mix-blend-mode: multiply;
+	}
+
+	/* 訊號環：寬度 = 1000/360 倍的 logo，讓 viewBox 單位對應 logo 的像素 */
+	.rings {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 277.8%;
+		height: 277.8%;
+		transform: translate(-50%, -50%);
+		fill: none;
+		stroke: var(--teal);
+		stroke-width: 1.5;
+		pointer-events: none;
+	}
+
+	.rings circle {
+		opacity: 0.32;
+		animation: ring-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+	}
+
+	.rings circle:nth-child(2) { opacity: 0.25; animation-delay: 0.08s; }
+	.rings circle:nth-child(3) { opacity: 0.19; animation-delay: 0.16s; }
+	.rings circle:nth-child(4) { opacity: 0.13; animation-delay: 0.24s; }
+	.rings circle:nth-child(5) { opacity: 0.08; animation-delay: 0.32s; }
+
+	/* 只在載入時發生一次：環從 logo 往外擴散；減少動態時由 global.css 關閉 */
+	@keyframes ring-in {
+		from {
+			opacity: 0;
+			transform: scale(0.82);
+		}
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.hero-logo img {
+			mix-blend-mode: normal;
+			border-radius: 50%;
+			background: #fff;
+		}
+	}
+
+	.areas {
+		grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+	}
+
+	.area {
+		padding: 1.5rem;
+	}
+
+	.area h3 {
+		margin-top: 0.9rem;
+		margin-bottom: 0.15rem;
+	}
+
+	.area p {
+		margin: 0;
+	}
+
+	.icon {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border-radius: 12px;
+		background: var(--teal-soft);
+		color: var(--teal-strong);
+	}
+
+	.icon svg {
+		width: 26px;
+		height: 26px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* 關於 ICMN：左側簡介、右側研究主題；窄螢幕改為上下排列 */
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 2rem clamp(2rem, 5vw, 4rem);
+		align-items: start;
+	}
+
+	.intro p {
+		margin: 0 0 1em;
+		font-size: 1.05rem;
+		line-height: 1.9;
+		text-wrap: pretty;
+	}
+
+	.intro p:last-child {
+		margin-bottom: 0;
+	}
+
+	.topics-title {
+		margin: 0 0 0.75rem;
+		font-size: 1rem;
+		color: var(--muted);
+	}
+
+	.topics {
+		display: grid;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: topic;
+	}
+
+	.topics li {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding-left: 2.5rem;
+		counter-increment: topic;
+	}
+
+	.topics li::before {
+		content: counter(topic, decimal-leading-zero);
+		position: absolute;
+		left: 0;
+		top: 0.05rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		color: var(--teal);
+	}
+
+	.topics .muted {
+		font-size: 0.92rem;
+	}
+
+	@media (max-width: 860px) {
+		.about {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.photos {
+		grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+	}
+
+	.photo {
+		margin: 0;
+		overflow: hidden;
+	}
+
+	.photo img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.photo figcaption {
+		padding: 0.75rem 1rem;
+		font-size: 0.9rem;
+	}
+
+	@media (max-width: 760px) {
+		.hero-inner {
+			grid-template-columns: 1fr;
+		}
+
+		.hero-logo {
+			order: -1;
+		}
+
+		.hero-logo {
+			width: 160px;
+			margin-inline: 0;
+		}
+
+		.stats {
+			gap: 1.5rem;
+		}
+	}
+</style>
