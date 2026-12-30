@@ -69,6 +69,7 @@
   name: 陳雅婷
   role: alumni
   photo: ../assets/members/611221218.jpg
+  thesis: "基於沉浸式虛擬實境與自適應視覺輔助之無人機證照操作訓練系統"
 
 "611221201":
   name: 李致彬
@@ -191,6 +192,7 @@
   name: Michael Jordan
   role: alumni
   international: true
+  thesis: "Time Series Data Synthesis for Parkinson’s Disease: Applying GAN to Address Class Imbalance in Freezing of Gait Detection"
 
 "611321303":
   name: Sejal Siddharth Patil
