@@ -86,34 +86,34 @@
 # ---- 113 學年度 ----
 "611321404":
   name: 蘇金宏
-  role: master
+  role: alumni
   thesis: "基於 SNR 與熵感知雙路由專家混合模型之可變碼率深度影像語意通訊"
 
 "611321205":
   name: 温紹志
-  role: master
+  role: alumni
   thesis: "頻譜導引之通用對抗擾動於視覺語言檢索模型之可遷移攻擊"
 
 "611323023":
   name: 黃子宸
-  role: master
+  role: alumni
   photo: ../assets/members/611323023.jpg
   thesis: "毫米波雙基地多輸入多輸出正交時頻空間整合感知與通訊系統之高速移動目標偵測與閘控式卡爾曼追蹤"
 
 "611321237":
   name: 陳俊瑋
-  role: master
+  role: alumni
   thesis: "基於VSLAM動態協方差校正的無人機降落系統設計與實作"
 
 "611321232":
   name: 吳仲凱
-  role: master
+  role: alumni
   photo: ../assets/members/611321232.jpg
   thesis: "逐列動態凍結之混合專家語言模型穩定路由機制"
 
 "611321403":
   name: 郭冠廷
-  role: master
+  role: alumni
   thesis: "FedSALP：基於層級敏感度自適應之個性化聯邦學習"
 
 "611321206":
