@@ -40,45 +40,45 @@
   name: 連振翔
   role: alumni
 
-# ---- 112 學年度 ----
+# ---- 112 學年度（已畢業）----
 "611221240":
   name: 張伯宇
-  role: master
+  role: alumni
   photo: ../assets/members/611221240.jpg
   thesis: "時間編碼結合條件式 LSTM-WGAN-GP 於多變量太陽能發電資料增強"
 
 "611221404":
   name: 陳禹龍
-  role: master
+  role: alumni
   photo: ../assets/members/611221404.jpg
   thesis: "基於ROS2的多無人機協同控制系統實作"
 
 "611221220":
   name: 黃煜
-  role: master
+  role: alumni
   photo: ../assets/members/611221220.jpg
   thesis: "基於聯邦式MTL-BiLSTM之異構網路自適應換手機制最佳化"
 
 "611221246":
   name: 黃俊庭
-  role: master
+  role: alumni
   photo: ../assets/members/611221246.jpg
   thesis: "探討個人化電針灸與缽聲灸對於放鬆效果的影響"
 
 "611221218":
   name: 陳雅婷
-  role: master
+  role: alumni
   photo: ../assets/members/611221218.jpg
 
 "611221201":
   name: 李致彬
-  role: master
+  role: alumni
   photo: ../assets/members/611221201.jpg
   thesis: "基於變形測試的思維否證大型語言模型推理框架"
 
 "611223007":
   name: 王紹丞
-  role: master
+  role: alumni
   photo: ../assets/members/611223007.jpg
   thesis: "基於袋獾最佳化演算法之IEEE 802.1Qch 時間敏感網路動態聯合路由與排程演算法"
 
@@ -189,7 +189,7 @@
 
 "611221301":
   name: Michael Jordan
-  role: international
+  role: alumni
   international: true
 
 "611321303":
